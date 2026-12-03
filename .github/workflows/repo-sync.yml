@@ -46,7 +46,7 @@ jobs:
     uses: zgeoff/tools/.github/workflows/repo-sync.yml@2ef947b6471234189f17ad87b34919ccad783562 # main
     with:
       ref: ${{ github.event.client_payload.sha }}
-      include: workflow-bun-pr, workflow-audit-fix
+      include: workflow-pr, workflow-audit-fix
       # pre-push-baseline keeps the scripts this repo still runs when tools retires the entry.
       skip: memory-cap, pre-push-baseline
     secrets:

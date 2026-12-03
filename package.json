@@ -20,12 +20,6 @@
     "typecheck": "tsrs --fast -p tsconfig.json --noEmit",
     "prepare": "command -v git > /dev/null 2>&1 && lefthook install --force || true",
     "test:related": "bun scripts/run-related-tests.ts",
-    "check:commits": "chex commits",
-    "check:local-paths": "chex local-paths",
-    "check:test-timeouts": "chex test-timeouts",
-    "check:dependency-gates": "chex dependency-gates",
-    "check:workflows": "chex workflows",
-    "check:uncommitted": "chex uncommitted",
     "check:docs": "chex prose length links readmes skill"
   },
   "dependencies": {
@@ -42,7 +36,7 @@
     "@stylistic/eslint-plugin": "5.10.0",
     "@types/bun": "1.4.3",
     "@zgeoff/bun-test-extended": "0.2.1",
-    "@zgeoff/chex": "0.3.13",
+    "@zgeoff/chex": "0.8.8",
     "@zgeoff/commitlint-config": "0.1.0",
     "@zgeoff/diet": "0.2.2",
     "@zgeoff/format-codemod": "0.3.2",
