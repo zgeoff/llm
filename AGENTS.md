@@ -109,5 +109,4 @@ results/        the rows that `llm bench` appends, one file per model and backen
 - Work on a branch in a git worktree under `.worktrees/`, never on `main`.
 - Commit messages and PR titles are Conventional Commits in the imperative mood. Open PRs with
   `.github/PULL_REQUEST_TEMPLATE.md`.
-- Never edit `.github/` or the shared skills in `.claude/skills/`: repo-sync delivers them from
-  zgeoff/tools.
+- Never edit `.github/`: repo-sync delivers it from zgeoff/tools.
