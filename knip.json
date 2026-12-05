@@ -2,5 +2,5 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["src/**/*.test.ts"],
   "project": ["src/**/*.ts"],
-  "ignoreDependencies": ["@stylistic/eslint-plugin", "@zgeoff/diet"]
+  "ignoreDependencies": ["@stylistic/eslint-plugin", "@tsconfig/strictest", "@zgeoff/diet"]
 }
