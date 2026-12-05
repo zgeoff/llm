@@ -43,7 +43,7 @@ jobs:
       checks: read
       statuses: read
       actions: read
-    uses: zgeoff/tools/.github/workflows/repo-sync.yml@beb61c45806fe19985d8d54a2ecf97365952c600 # main
+    uses: zgeoff/tools/.github/workflows/repo-sync.yml@549694460ed07a353a776dc5c8b1ea278bac37ec # main
     with:
       ref: ${{ github.event.client_payload.sha }}
       include: workflow-pr, workflow-audit-fix
