@@ -1,5 +1,6 @@
 import { define } from 'gunshi';
 import { buildModelFolderPath } from '../catalog/build-model-folder-path.ts';
+import { collectModelFiles } from '../catalog/collect-model-files.ts';
 import { getModel } from '../catalog/get-model.ts';
 import { readCatalog } from '../catalog/read-catalog.ts';
 import type { CLIDependencies } from '../cli-dependencies.ts';
@@ -30,26 +31,27 @@ export function createPullCommand(dependencies: CLIDependencies) {
         throw new CLIError(`${ctx.values.id} has no mmproj file in the catalog`);
       }
 
-      const files = [
-        model.file,
-        ...(ctx.values.mmproj === true && model.mmproj !== undefined ? [model.mmproj] : []),
-      ];
+      const files = collectModelFiles(catalog.machine, model).filter(
+        (file) => file.kind === 'model' || ctx.values.mmproj === true,
+      );
 
       const listed = await readRepoFiles(model.repo);
 
       const folder = buildModelFolderPath(catalog.machine, model);
 
       const targets: PullTarget[] = files.map((file) => {
-        const entry = listed.get(file);
+        const entry = listed.get(file.fileName);
 
         if (entry === undefined) {
-          throw new CLIError(`${model.repo} has no LFS file named ${file}`);
+          throw new CLIError(`${model.repo} has no LFS file named ${file.fileName}`);
         }
 
+        const segments = file.fileName.split('/');
+
         return {
-          folder,
-          file,
-          url: `https://huggingface.co/${model.repo}/resolve/main/${encodeURIComponent(file)}`,
+          folder: joinWindowsPath(folder, ...segments.slice(0, -1)),
+          file: segments.at(-1) ?? file.fileName,
+          url: `https://huggingface.co/${model.repo}/resolve/main/${segments.map((segment) => encodeURIComponent(segment)).join('/')}`,
           sizeBytes: entry.sizeBytes,
           sha256: entry.sha256,
         };

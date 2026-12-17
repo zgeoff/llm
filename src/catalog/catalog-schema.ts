@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isFirstSplitPart } from './collect-split-file-paths.ts';
 
 const windowsPathPattern = /^[A-Za-z]:\\.*[^\\]$/u;
 const kebabCasePattern = /^[a-z0-9]+(?:[.-][a-z0-9]+)*$/u;
@@ -11,6 +12,14 @@ const windowsPathSchema = z
   .regex(windowsPathPattern, String.raw`must be an absolute Windows path such as D:\models`);
 
 const fileNameSchema = z.string().regex(fileNamePattern, 'must be a file name with no folder');
+
+const repoFilePathSchema = z
+  .string()
+  .refine(
+    (path) => path.split('/').every((segment) => fileNamePattern.test(segment)),
+    'must be a file path inside the repo, with / between folders',
+  )
+  .refine(isFirstSplitPart, 'must name the first part of a split GGUF, -00001-of-');
 
 const samplersSchema = z.strictObject({
   temperature: z.number().min(0).optional(),
@@ -44,7 +53,7 @@ const machineSchema = z.strictObject({
 const modelSchema = z.strictObject({
   name: z.string().min(1).optional(),
   repo: z.string().regex(repoPattern, 'must be a Hugging Face repo such as owner/name'),
-  file: fileNameSchema,
+  file: repoFilePathSchema,
   upstream: z
     .string()
     .regex(repoPattern, 'must be a Hugging Face repo such as owner/name')

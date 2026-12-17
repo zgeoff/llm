@@ -27,6 +27,21 @@ models:
     nCpuMoe: 20
     kvCache: q8_0
 
+  qwen4-35b-a3b:
+    name: Qwen4 35B
+    repo: unsloth/Qwen4-35B-A3B-GGUF
+    file: UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+    mmproj: mmproj-F16.gguf
+    upstream: Qwen/Qwen4-35B-A3B
+    tags: [coding, moe]
+    backend: rocm
+    ctx: 131072
+    nCpuMoe: 24
+    kvCache: q8_0
+    samplers: { temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0.0 }
+    extraArgs:
+      ['--spec-type', 'draft-mtp', '--spec-draft-n-max', '2', '-ot', 'per_layer_token_embd=CPU']
+
   qwen3.6-35b-a3b-heretic:
     name: Qwen3.6 35B Heretic
     repo: llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-GGUF

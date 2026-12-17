@@ -73,6 +73,25 @@ test('it deletes the model and its checksum sidecar when confirmed', async () =>
   expect(ctx.printed.at(-1)).toBe('deleted example-model');
 });
 
+test('it deletes every part of split weights with their sidecars', async () => {
+  const ctx = await setupTest();
+
+  const catalog = buildCatalog({
+    models: { 'split-model': buildModel({ file: 'Q4/model-00001-of-00002.gguf' }) },
+  });
+
+  await Bun.write(join(ctx.root, 'models.yaml'), Bun.YAML.stringify(catalog));
+  await Bun.write(join(ctx.folder, 'Q4', 'model-00001-of-00002.gguf'), 'one');
+  await Bun.write(join(ctx.folder, 'Q4', 'model-00001-of-00002.gguf.sha256'), 'a');
+  await Bun.write(join(ctx.folder, 'Q4', 'model-00002-of-00002.gguf'), 'two');
+  await Bun.write(join(ctx.folder, 'Q4', 'model-00002-of-00002.gguf.sha256'), 'b');
+  await ctx.run(['rm', 'split-model', '--yes']);
+
+  const remaining = await Array.fromAsync(new Bun.Glob('**').scan(ctx.folder));
+
+  expect(remaining).toStrictEqual([]);
+});
+
 test('it deletes only the one model file and leaves its neighbours', async () => {
   const ctx = await setupTest();
 
