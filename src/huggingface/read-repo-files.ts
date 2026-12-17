@@ -18,9 +18,12 @@ const treeSchema = z.array(
   }),
 );
 
-// The LFS files of a repo by path, with the size and SHA256 that Hugging Face lists for each.
+// The LFS files of a repo by path, subfolders included, with the size and SHA256 that Hugging Face
+// lists for each.
 export async function readRepoFiles(repo: string): Promise<ReadonlyMap<string, RepoFile>> {
-  const response = await fetch(`https://huggingface.co/api/models/${repo}/tree/main`);
+  const response = await fetch(
+    `https://huggingface.co/api/models/${repo}/tree/main?recursive=true`,
+  );
 
   if (!response.ok) {
     throw new CLIError(`Hugging Face answered ${response.status} for the file list of ${repo}`);
