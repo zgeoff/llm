@@ -16,10 +16,10 @@
     "format:check": "oxfmt --check . && format-codemod --check --quiet .",
     "lint": "TSRS_FAST=1 oxlint --type-aware --type-check --report-unused-disable-directives-severity error",
     "lint:fix": "oxlint --fix",
-    "test": "bun test",
+    "test": "rig unit",
     "typecheck": "tsrs --fast -p tsconfig.json --noEmit",
     "prepare": "command -v git > /dev/null 2>&1 && lefthook install --force || true",
-    "test:related": "bun scripts/run-related-tests.ts",
+    "test:related": "rig related",
     "check:docs": "chex prose length links readmes skill"
   },
   "dependencies": {
@@ -42,6 +42,7 @@
     "@zgeoff/diet": "0.3.13",
     "@zgeoff/format-codemod": "0.4.2",
     "@zgeoff/oxlint-config": "0.16.13",
+    "@zgeoff/rig": "0.3.21",
     "@zgeoff/testing": "0.5.8",
     "@zgeoff/tsconfig": "2.0.1",
     "knip": "6.41.0",

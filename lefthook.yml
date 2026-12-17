@@ -38,17 +38,7 @@ commit-msg:
 pre-push:
   # Sequential, to bound memory on a small host or with parallel agents.
   piped: true
-  # The baseline's chex-test job runs rig related, which llm does not install,
-  # so exclude_tags drops it and the test job below runs llm's own runner.
-  exclude_tags:
-    - chex-test
   jobs:
     - name: chex-baseline
       files: echo package.json
       run: *chex-baseline
-    - name: test
-      files:
-        unset $(git rev-parse --local-env-vars); bun
-        node_modules/@zgeoff/chex/src/branch/read-branch-files.ts
-      glob: '*.{ts,tsx,toml}'
-      run: '{clear-git-env} bun x --no-install diet -- bun run test:related {files}'
