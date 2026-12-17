@@ -65,7 +65,7 @@ models:
     backend: rocm
     ctx: 8192
     kvCache: f16
-    extraArgs: ['-b', '8192', '-ub', '8192']
+    extraArgs: ['-b', '4096', '-ub', '4096']
 
   h2o-lightning-4b:
     name: H2O Lightning 4B
