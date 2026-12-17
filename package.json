@@ -40,7 +40,7 @@
     "@zgeoff/chex": "0.8.8",
     "@zgeoff/commitlint-config": "0.1.0",
     "@zgeoff/diet": "0.3.13",
-    "@zgeoff/format-codemod": "0.3.2",
+    "@zgeoff/format-codemod": "0.4.2",
     "@zgeoff/oxlint-config": "0.16.13",
     "@zgeoff/testing": "0.4.1",
     "@zgeoff/tsconfig": "2.0.1",
