@@ -13,7 +13,7 @@ import { toWSLPath } from '../windows/to-wsl-path.ts';
 export function createRmCommand(dependencies: CLIDependencies) {
   return define({
     name: 'rm',
-    description: 'Delete a downloaded model and its checksum sidecar',
+    description: 'Delete a downloaded model, its vision projector and their checksum sidecars',
     args: {
       id: { type: 'positional', description: 'The model id from models.yaml' },
       yes: { type: 'boolean', description: 'Confirm the deletion' },
@@ -23,9 +23,16 @@ export function createRmCommand(dependencies: CLIDependencies) {
 
       const model = getModel(catalog, ctx.values.id);
 
+      const sharedPaths = new Set(
+        Object.entries(catalog.models)
+          .filter(([id]) => id !== ctx.values.id)
+          .flatMap(([, other]) => collectModelFiles(catalog.machine, other))
+          .map((file) => file.path),
+      );
+
       const files = await Promise.all(
         collectModelFiles(catalog.machine, model)
-          .filter((file) => file.kind === 'model')
+          .filter((file) => !sharedPaths.has(file.path))
           .map(async (file) => {
             const path = toWSLPath(file.path, dependencies.mountRoot);
 

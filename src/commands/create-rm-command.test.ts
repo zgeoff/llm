@@ -92,6 +92,44 @@ test('it deletes every part of split weights with their sidecars', async () => {
   expect(remaining).toStrictEqual([]);
 });
 
+test('it deletes the vision projector with the model', async () => {
+  const ctx = await setupTest();
+
+  const catalog = buildCatalog({
+    models: { 'vision-model': buildModel({ file: 'model.gguf', mmproj: 'proj.gguf' }) },
+  });
+
+  await Bun.write(join(ctx.root, 'models.yaml'), Bun.YAML.stringify(catalog));
+  await Bun.write(join(ctx.folder, 'model.gguf'), 'weights');
+  await Bun.write(join(ctx.folder, 'proj.gguf'), 'projector');
+  await Bun.write(join(ctx.folder, 'proj.gguf.sha256'), 'a');
+  await ctx.run(['rm', 'vision-model', '--yes']);
+
+  const remaining = await Array.fromAsync(new Bun.Glob('**').scan(ctx.folder));
+
+  expect(remaining).toStrictEqual([]);
+});
+
+test('it keeps a vision projector that another model in the catalog uses', async () => {
+  const ctx = await setupTest();
+
+  const catalog = buildCatalog({
+    models: {
+      'first-model': buildModel({ file: 'first.gguf', mmproj: 'proj.gguf' }),
+      'second-model': buildModel({ file: 'second.gguf', mmproj: 'proj.gguf' }),
+    },
+  });
+
+  await Bun.write(join(ctx.root, 'models.yaml'), Bun.YAML.stringify(catalog));
+  await Bun.write(join(ctx.folder, 'first.gguf'), 'one');
+  await Bun.write(join(ctx.folder, 'proj.gguf'), 'projector');
+  await ctx.run(['rm', 'first-model', '--yes']);
+
+  const remaining = await Array.fromAsync(new Bun.Glob('**').scan(ctx.folder));
+
+  expect(remaining).toStrictEqual(['proj.gguf']);
+});
+
 test('it deletes only the one model file and leaves its neighbours', async () => {
   const ctx = await setupTest();
 
