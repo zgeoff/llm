@@ -22,6 +22,20 @@ test('it lists only the traits that the model has', () => {
   expect(label).toBe('Example 9B (vision)');
 });
 
+test('it leaves out vision for a model that Strata serves', () => {
+  const label = buildAgentLabel({
+    modelID: 'example-model',
+    model: buildModel({
+      name: 'Example 9B',
+      mmproj: 'mmproj.gguf',
+      strataConfig: String.raw`C:\strata\model.json`,
+    }),
+    readsReasoningEffort: false,
+  });
+
+  expect(label).toBe('Example 9B');
+});
+
 test('it leaves out the parentheses when there are no traits', () => {
   const label = buildAgentLabel({
     modelID: 'example-model',

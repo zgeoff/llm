@@ -31,5 +31,6 @@ or the model id when it has none. The traits come in this order, joined with `·
 parentheses are left out when there are none:
 
 - `effort` when the chat template reads `reasoning_effort`.
-- `vision` when the model has an `mmproj`.
+- `vision` when the model has an `mmproj` and no `strataConfig`, because Strata serves with pictures
+  off.
 - `abliterated` when its tags include `abliterated`.
