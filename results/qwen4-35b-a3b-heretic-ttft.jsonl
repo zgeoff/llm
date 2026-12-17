@@ -1,0 +1,4 @@
+{"run":"2026-12-17T22:21:20.167Z","model_id":"qwen4-35b-a3b-heretic","backend":"strata","phase":"cold","rep":0,"ttft_ms":42799,"completion_tokens":128,"tok_s":60.82375478927203}
+{"run":"2026-12-17T22:21:20.167Z","model_id":"qwen4-35b-a3b-heretic","backend":"strata","phase":"warm","rep":1,"ttft_ms":41,"completion_tokens":128,"tok_s":79.77386934673366}
+{"run":"2026-12-17T22:21:20.167Z","model_id":"qwen4-35b-a3b-heretic","backend":"strata","phase":"warm","rep":2,"ttft_ms":46,"completion_tokens":128,"tok_s":83.16961362148002}
+{"run":"2026-12-17T22:21:20.167Z","model_id":"qwen4-35b-a3b-heretic","backend":"strata","phase":"warm","rep":3,"ttft_ms":37,"completion_tokens":128,"tok_s":83.6627140974967}

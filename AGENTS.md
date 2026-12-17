@@ -83,8 +83,12 @@ results/        the rows that `llm bench` appends, one file per model and backen
   prints the rule to run. The rule is scoped to the WSL interface alias, never to a subnet, because
   the WSL NAT subnet can change between WSL starts.
 - The llama-swap config sets the ROCm `PATH` as a static value, never `${env.PATH}`.
-- `llm down`, and `llm bench` when llama-swap runs, stop every `llama-server` on the host. Do not
-  run them while a manual server runs.
+- `llm down`, and `llm bench` when llama-swap runs, stop every `llama-server`, every `strata` engine
+  and every Python in the Strata Terminal folder on the host. Do not run them while a manual server
+  runs.
+- A model with `strataConfig` runs Strata's `serve/server.py` with `--offline`, because Strata's
+  tools can read and change files on the host. Strata names a run config after the model size, so
+  two catalog models of one size share one config.
 - `llm proxy run` listens on `127.0.0.1:<machine.proxy.port>` in the catalog and forwards to
   llama-swap at the host IP, read again on each request. `install` writes
   `~/.config/systemd/user/llm-proxy.service` and runs `systemctl --user`.

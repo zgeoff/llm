@@ -85,6 +85,12 @@ the agent label and the flags:
 llm profile qwen4-35b-a3b-heretic --name local-heretic
 ```
 
+Serve a model through [Strata](https://github.com/Niko1221/Strata) in place of llama.cpp when it
+runs faster there. Run `strata launch` once on Windows for the model, so Strata prepares its files
+and writes a run config. Then set `machine.strataDir` to the Strata Terminal folder and the model's
+`strataConfig` to that run config. llama-swap then starts Strata's server for the model, on loopback
+with its tools off, and `llm ls` shows its backend as `strata`.
+
 Edit [`models.yaml`](./models.yaml) to change the machine paths, the backend of each model (Vulkan
 or ROCm), and every model's repo, file, context size and launch options.
 

@@ -54,6 +54,35 @@ test('it gives a ROCm model its device, its library path and --n-cpu-moe', () =>
   });
 });
 
+test('it serves a Strata model through Strata with no API key and no tools', () => {
+  const catalog = buildCatalog({
+    models: {
+      'strata-model': buildModel({
+        backend: 'rocm',
+        strataConfig: String.raw`C:\strata\install\model.json`,
+      }),
+    },
+  });
+
+  const config = buildLlamaSwapConfig({
+    ...catalog,
+    machine: { ...catalog.machine, strataDir: String.raw`C:\strata\terminal` },
+  });
+
+  expect(config.models['strata-model']).toStrictEqual({
+    cmd: [
+      String.raw`"C:\strata\terminal\python\python.exe"`,
+      String.raw`"C:\strata\terminal\serve\server.py"`,
+      '--engine strata',
+      String.raw`--config "C:\strata\install\model.json"`,
+      '--host 127.0.0.1',
+      `--port \${PORT}`,
+      '--offline --no-api-key',
+    ].join(' '),
+    disableKeepAlives: true,
+  });
+});
+
 test('it sets no environment for a Vulkan model', () => {
   const config = buildLlamaSwapConfig(buildCatalog());
 

@@ -43,6 +43,31 @@ test('it accepts a complete catalog and returns it unchanged', () => {
   expect(catalogSchema.safeParse(payload).data).toStrictEqual(payload);
 });
 
+test('it rejects a Strata model when the machine block names no Strata folder', () => {
+  const result = catalogSchema.safeParse(
+    buildCatalog({
+      models: { 'strata-model': buildModel({ strataConfig: String.raw`C:\strata\model.json` }) },
+    }),
+  );
+
+  expect(result.error?.issues).toPartiallyContain({
+    path: ['models', 'strata-model', 'strataConfig'],
+  });
+});
+
+test('it accepts a Strata model when the machine block names the Strata folder', () => {
+  const catalog = buildCatalog({
+    models: { 'strata-model': buildModel({ strataConfig: String.raw`C:\strata\model.json` }) },
+  });
+
+  const result = catalogSchema.safeParse({
+    ...catalog,
+    machine: { ...catalog.machine, strataDir: String.raw`C:\strata\terminal` },
+  });
+
+  expect(result.success).toBe(true);
+});
+
 test('it rejects an unknown key on a model', () => {
   const result = catalogSchema.safeParse({
     ...buildCatalog(),

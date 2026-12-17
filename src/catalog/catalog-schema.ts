@@ -48,6 +48,7 @@ const machineSchema = z.strictObject({
   proxy: z.strictObject({
     port: z.number().int().min(1).max(65_535),
   }),
+  strataDir: windowsPathSchema.optional(),
 });
 
 const modelSchema = z.strictObject({
@@ -68,17 +69,34 @@ const modelSchema = z.strictObject({
   samplers: samplersSchema.optional(),
   extraArgs: z.array(z.string()).optional(),
   ttl: z.number().int().min(0).optional(),
+  strataConfig: windowsPathSchema.optional(),
 });
 
-export const catalogSchema = z.strictObject({
-  machine: machineSchema,
-  models: z.record(
-    z
-      .string()
-      .regex(
-        kebabCasePattern,
-        'a model id must be kebab-case, with dots allowed inside a segment such as qwen3.6-35b-a3b',
-      ),
-    modelSchema,
-  ),
-});
+export const catalogSchema = z
+  .strictObject({
+    machine: machineSchema,
+    models: z.record(
+      z
+        .string()
+        .regex(
+          kebabCasePattern,
+          'a model id must be kebab-case, with dots allowed inside a segment such as qwen3.6-35b-a3b',
+        ),
+      modelSchema,
+    ),
+  })
+  .superRefine((catalog, ctx) => {
+    if (catalog.machine.strataDir !== undefined) {
+      return;
+    }
+
+    for (const [id, model] of Object.entries(catalog.models)) {
+      if (model.strataConfig !== undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['models', id, 'strataConfig'],
+          message: 'a model with strataConfig needs machine.strataDir, the Strata Terminal folder',
+        });
+      }
+    }
+  });

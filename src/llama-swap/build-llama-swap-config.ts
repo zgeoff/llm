@@ -1,3 +1,4 @@
+import invariant from 'tiny-invariant';
 import { match } from 'ts-pattern';
 import { buildModelFolderPath } from '../catalog/build-model-folder-path.ts';
 import { buildModelPath } from '../catalog/build-model-path.ts';
@@ -33,6 +34,16 @@ export function buildLlamaSwapConfig(catalog: Catalog): LlamaSwapConfig {
 }
 
 function buildLlamaSwapModel(machine: Machine, model: Model): LlamaSwapModel {
+  if (model.strataConfig !== undefined) {
+    invariant(machine.strataDir !== undefined, 'the catalog schema requires strataDir');
+
+    return {
+      cmd: buildStrataCommand(machine.strataDir, model.strataConfig).join(' '),
+      ...(model.ttl === undefined ? {} : { ttl: model.ttl }),
+      disableKeepAlives: true,
+    };
+  }
+
   const env =
     model.backend === 'rocm'
       ? [`PATH=${machine.rocmLibDir};C:\\Windows\\System32;C:\\Windows`]
@@ -44,6 +55,26 @@ function buildLlamaSwapModel(machine: Machine, model: Model): LlamaSwapModel {
     ...(model.ttl === undefined ? {} : { ttl: model.ttl }),
     disableKeepAlives: true,
   };
+}
+
+// Strata's own Python serves the model from the run config that `strata launch` wrote. The
+// server listens on loopback behind llama-swap, and --offline turns off its tools, which can read
+// and change files on this computer, so it needs no API key.
+function buildStrataCommand(strataDir: string, config: string): string[] {
+  return [
+    quote(joinWindowsPath(strataDir, 'python', 'python.exe')),
+    quote(joinWindowsPath(strataDir, 'serve', 'server.py')),
+    '--engine strata',
+    `--config ${quote(config)}`,
+    '--host 127.0.0.1',
+    `--port \${PORT}`,
+    '--offline',
+    '--no-api-key',
+  ];
+}
+
+function quote(value: string): string {
+  return `"${value}"`;
 }
 
 function buildCommand(machine: Machine, model: Model): string[] {
@@ -72,10 +103,6 @@ function buildCommand(machine: Machine, model: Model): string[] {
     ...buildSamplerFlags(model.samplers),
     ...(model.extraArgs ?? []).map((argument) => quoteArgument(argument)),
   ];
-}
-
-function quote(value: string): string {
-  return `"${value}"`;
 }
 
 function buildKVCacheFlags(kvCache: Model['kvCache']): string[] {

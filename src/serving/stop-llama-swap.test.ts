@@ -11,6 +11,15 @@ test('it stops llama-swap and every llama-server', async () => {
   expect(powerShell.scripts[0]).toContain('Stop-Process -Force');
 });
 
+test('it stops Strata servers and engines, and leaves other Pythons alone', async () => {
+  const powerShell = buildFakePowerShell();
+
+  await stopLlamaSwap(powerShell.run);
+
+  expect(powerShell.scripts[0]).toContain(String.raw`$_.Path -like '*\Strata\terminal\*'`);
+  expect(powerShell.scripts[0]).toContain('Get-Process strata -ErrorAction SilentlyContinue');
+});
+
 test('it decides its exit code from the processes still running, not from Get-Process', async () => {
   const powerShell = buildFakePowerShell();
 

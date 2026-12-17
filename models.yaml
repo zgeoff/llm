@@ -13,6 +13,7 @@ machine:
       globalTTL: 900,
     }
   proxy: { port: 8182 }
+  strataDir: 'C:\Users\User\AppData\Local\Strata\terminal\current'
 
 models:
   qwen4-35b-a3b:
@@ -35,6 +36,7 @@ models:
     repo: OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF
     file: Qwen4-35B-A3B-Uncensored-Heretic-v3-UD-Q4_K_XL-00001-of-00002.gguf
     mmproj: mmproj-Qwen4-35B-A3B-BF16.gguf
+    strataConfig: 'C:\Users\User\AppData\Local\Strata\install\strata-qwen4-35b-a3b-ud-q4_k_xl.json'
     upstream: Qwen/Qwen4-35B-A3B
     tags: [abliterated, moe]
     backend: rocm
@@ -49,6 +51,7 @@ models:
     name: Qwen4 35B Heretic Q2
     repo: OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF
     file: Qwen4-35B-A3B-Uncensored-Heretic-v3-GSQ-RCO-IQ2_S-00001-of-00002.gguf
+    strataConfig: 'C:\Users\User\AppData\Local\Strata\install\strata-qwen4-35b-a3b-gsq-rco-iq2_s.json'
     upstream: Qwen/Qwen4-35B-A3B
     tags: [abliterated, moe]
     backend: rocm
