@@ -25,7 +25,7 @@
         "@zgeoff/format-codemod": "0.3.2",
         "@zgeoff/oxlint-config": "0.11.1",
         "@zgeoff/testing": "0.4.1",
-        "@zgeoff/tsconfig": "2.0.0",
+        "@zgeoff/tsconfig": "2.0.1",
         "knip": "6.41.0",
         "lefthook": "2.2.1",
         "msw": "3.0.4",
@@ -401,7 +401,7 @@
 
     "@zgeoff/testing": ["@zgeoff/testing@0.4.1", "", { "dependencies": { "@zgeoff/std": "0.4.5", "bun-pty": "0.6.0" }, "peerDependencies": { "@mswjs/interceptors": ">=0.45.11 <0.46", "msw": ">=3.0.4 <4" }, "optionalPeers": ["@mswjs/interceptors", "msw"] }, "sha512-kShvM/rZB0Im2K0tKmBWP3tMTUrTka0PMDpcan+TdQvxENFZbQ+urRHCuFJvLzg+0zqdgH2aSoCSoTt115GpZA=="],
 
-    "@zgeoff/tsconfig": ["@zgeoff/tsconfig@2.0.0", "", { "dependencies": { "@tsconfig/strictest": "2.0.8" } }, "sha512-b9+Ttcy6MgCR+hFC77RVk8J2PMKX7isI5KTPg6dDJ0t4DtIEvckB77lFSi0hZUDkQS0VdgVtADhEK29Wa0jr7g=="],
+    "@zgeoff/tsconfig": ["@zgeoff/tsconfig@2.0.1", "", { "dependencies": { "@tsconfig/strictest": "2.0.8" } }, "sha512-LXVrvquk/KnY2GCde55qLHjvjdxWJIRzgiR2Gv3/KXrU5SZJahIDzhIr7P5oGDDX+kH8LXiyYwKKlE83qCC6iA=="],
 
     "acorn": ["acorn@8.19.0", "", { "bin": { "acorn": "bin/acorn" } }, "sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw=="],
 
