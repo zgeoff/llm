@@ -42,6 +42,19 @@ models:
     extraArgs:
       ['--spec-type', 'draft-mtp', '--spec-draft-n-max', '2', '-ot', 'per_layer_token_embd=CPU']
 
+  clef-2:
+    name: Clef 2
+    repo: ggml-org/Clef-2-GGUF
+    file: Clef-2-Q4_K_M.gguf
+    mmproj: mmproj-Clef-2-BF16.gguf
+    upstream: Cloudflare/clef-2
+    tags: [decisions, moe]
+    backend: rocm
+    ctx: 16384
+    nCpuMoe: 24
+    kvCache: q8_0
+    extraArgs: ['-b', '4096', '-ub', '4096', '-ot', 'per_layer_token_embd=CPU', '--no-op-offload']
+
   qwen3.6-35b-a3b-heretic:
     name: Qwen3.6 35B Heretic
     repo: llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-GGUF
