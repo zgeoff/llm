@@ -55,6 +55,42 @@ models:
     kvCache: q8_0
     extraArgs: ['-b', '4096', '-ub', '4096', '-ot', 'per_layer_token_embd=CPU', '--no-op-offload']
 
+  d1-2b:
+    name: d1 2B
+    repo: LiquidAI/d1-2B-GGUF
+    file: d1-2B-Q8_0.gguf
+    mmproj: mmproj-d1-2B-BF16.gguf
+    upstream: LiquidAI/d1-2B
+    tags: [decisions]
+    backend: rocm
+    ctx: 8192
+    kvCache: f16
+    extraArgs: ['-b', '8192', '-ub', '8192']
+
+  h2o-lightning-4b:
+    name: H2O Lightning 4B
+    repo: h2oai/h2o-lightning-4b-gguf
+    file: h2o-lightning-4b-Q8_0.gguf
+    mmproj: mmproj-lightning-f16.gguf
+    upstream: h2oai/h2o-lightning-4b
+    tags: [decisions]
+    backend: rocm
+    ctx: 8192
+    kvCache: f16
+    extraArgs: ['-b', '8192', '-ub', '8192']
+
+  clef-flash:
+    name: Clef Flash
+    repo: ggml-org/Clef-Flash-GGUF
+    file: Clef-Flash-Q8_0.gguf
+    mmproj: mmproj-Clef-Flash-BF16.gguf
+    upstream: Cloudflare/clef-flash
+    tags: [decisions]
+    backend: rocm
+    ctx: 8192
+    kvCache: f16
+    extraArgs: ['-b', '8192', '-ub', '8192']
+
   qwen3.6-35b-a3b-heretic:
     name: Qwen3.6 35B Heretic
     repo: llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-GGUF
