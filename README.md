@@ -36,14 +36,14 @@ Download a model, with its vision projector, and check it against its SHA256. `l
 deletes it:
 
 ```sh
-llm pull qwen3.6-35b-a3b --mmproj
+llm pull qwen4-35b-a3b --mmproj
 ```
 
 Print the GGUF settings of a model, its KV cache cost, and how its chat template differs from the
 upstream one:
 
 ```sh
-llm inspect qwen3.6-35b-a3b
+llm inspect qwen4-35b-a3b
 ```
 
 Write the config, start llama-swap, see what is loaded, read its log and stop it. If WSL cannot
@@ -60,7 +60,7 @@ Benchmark a model at several context depths. The rows go to `results/<id>-<backe
 llama-swap stops for the run and starts again after it:
 
 ```sh
-llm bench qwen3.6-35b-a3b --depths 0,8192,32768 --reps 3
+llm bench qwen4-35b-a3b --depths 0,8192,32768 --reps 3
 ```
 
 Switch models, free the GPU for a game, time the first token, compare results and start llama-swap
@@ -82,7 +82,7 @@ Add an atc agent that runs Claude Code against a catalog model through the proxy
 the agent label and the flags:
 
 ```sh
-llm profile qwen3.6-35b-a3b-heretic --name local-heretic
+llm profile qwen4-35b-a3b-heretic --name local-heretic
 ```
 
 Edit [`models.yaml`](./models.yaml) to change the machine paths, the backend of each model (Vulkan

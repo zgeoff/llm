@@ -15,18 +15,6 @@ machine:
   proxy: { port: 8182 }
 
 models:
-  qwen3.6-35b-a3b:
-    name: Qwen3.6 35B
-    repo: unsloth/Qwen3.6-35B-A3B-MTP-GGUF
-    file: Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf
-    mmproj: mmproj-F16.gguf
-    upstream: Qwen/Qwen3.6-35B-A3B
-    tags: [coding, moe]
-    backend: rocm
-    ctx: 131072
-    nCpuMoe: 20
-    kvCache: q8_0
-
   qwen4-35b-a3b:
     name: Qwen4 35B
     repo: unsloth/Qwen4-35B-A3B-GGUF
@@ -42,18 +30,33 @@ models:
     extraArgs:
       ['--spec-type', 'draft-mtp', '--spec-draft-n-max', '2', '-ot', 'per_layer_token_embd=CPU']
 
-  clef-2:
-    name: Clef 2
-    repo: ggml-org/Clef-2-GGUF
-    file: Clef-2-Q4_K_M.gguf
-    mmproj: mmproj-Clef-2-BF16.gguf
-    upstream: Cloudflare/clef-2
-    tags: [decisions, moe]
+  qwen4-35b-a3b-heretic:
+    name: Qwen4 35B Heretic
+    repo: OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF
+    file: Qwen4-35B-A3B-Uncensored-Heretic-v3-UD-Q4_K_XL-00001-of-00002.gguf
+    mmproj: mmproj-Qwen4-35B-A3B-BF16.gguf
+    upstream: Qwen/Qwen4-35B-A3B
+    tags: [abliterated, moe]
     backend: rocm
-    ctx: 16384
+    ctx: 131072
     nCpuMoe: 24
     kvCache: q8_0
-    extraArgs: ['-b', '4096', '-ub', '4096', '-ot', 'per_layer_token_embd=CPU', '--no-op-offload']
+    samplers: { temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0.0 }
+    extraArgs:
+      ['--spec-type', 'draft-mtp', '--spec-draft-n-max', '2', '-ot', 'per_layer_token_embd=CPU']
+
+  qwen4-35b-a3b-heretic-q2:
+    name: Qwen4 35B Heretic Q2
+    repo: OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF
+    file: Qwen4-35B-A3B-Uncensored-Heretic-v3-GSQ-RCO-IQ2_S-00001-of-00002.gguf
+    upstream: Qwen/Qwen4-35B-A3B
+    tags: [abliterated, moe]
+    backend: rocm
+    ctx: 32768
+    kvCache: q8_0
+    samplers: { temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0.0 }
+    extraArgs:
+      ['--spec-type', 'draft-mtp', '--spec-draft-n-max', '2', '-ot', 'per_layer_token_embd=CPU']
 
   d1-2b:
     name: d1 2B
@@ -67,18 +70,6 @@ models:
     kvCache: f16
     extraArgs: ['-b', '4096', '-ub', '4096']
 
-  h2o-lightning-4b:
-    name: H2O Lightning 4B
-    repo: h2oai/h2o-lightning-4b-gguf
-    file: h2o-lightning-4b-Q8_0.gguf
-    mmproj: mmproj-lightning-f16.gguf
-    upstream: h2oai/h2o-lightning-4b
-    tags: [decisions]
-    backend: rocm
-    ctx: 8192
-    kvCache: f16
-    extraArgs: ['-b', '8192', '-ub', '8192']
-
   clef-flash:
     name: Clef Flash
     repo: ggml-org/Clef-Flash-GGUF
@@ -90,94 +81,3 @@ models:
     ctx: 8192
     kvCache: f16
     extraArgs: ['-b', '8192', '-ub', '8192']
-
-  qwen3.6-35b-a3b-heretic:
-    name: Qwen3.6 35B Heretic
-    repo: llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-GGUF
-    file: Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-Q4_K_M.gguf
-    mmproj: Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-mmproj-BF16.gguf
-    upstream: Qwen/Qwen3.6-35B-A3B
-    tags: [abliterated, moe]
-    backend: rocm
-    ctx: 131072
-    nCpuMoe: 20
-    kvCache: q8_0
-
-  tiel-coder-q4:
-    name: Tiel-Coder 35B
-    repo: peculiar-ragdoll/Tiel-Coder-35B-A3B-GGUF-MTP
-    file: Tiel-Coder-35B-A3B-MTP-UD-Q4_K_XL.gguf
-    mmproj: mmproj-BF16.gguf
-    upstream: ornith-ai/Ornith-1.5-35B-A3B
-    tags: [coding, moe]
-    backend: rocm
-    ctx: 131072
-    nCpuMoe: 24
-    kvCache: q8_0
-
-  cyber-tiel-coder-q4:
-    name: Cyber-Tiel-Coder 35B
-    repo: peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF-MTP
-    file: Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q4_K_XL.gguf
-    mmproj: mmproj-BF16.gguf
-    upstream: huihui-ai/Huihui-Ornith-1.5-35B-A3B-abliterated
-    tags: [abliterated, moe]
-    backend: rocm
-    ctx: 131072
-    nCpuMoe: 24
-    kvCache: q8_0
-
-  orion-26b-a4b:
-    name: Orion 26B
-    repo: bartowski/TheDrummer_Orion-26B-A4B-v1.1-GGUF
-    file: TheDrummer_Orion-26B-A4B-v1.1-Q4_K_M.gguf
-    mmproj: mmproj-TheDrummer_Orion-26B-A4B-v1.1-f16.gguf
-    tags: [moe]
-    backend: rocm
-    ctx: 131072
-    nCpuMoe: 16
-    kvCache: q8_0
-
-  meromero-26b-a4b:
-    name: MeroMero 26B
-    repo: zerofata/G4-MeroMero-26B-A4B-gguf
-    file: G4-MeroMero-26B-A4B-Q4_K_M.gguf
-    tags: [moe]
-    backend: rocm
-    ctx: 131072
-    nCpuMoe: 12
-    kvCache: q8_0
-
-  occamy-1.0:
-    name: Occamy 35B
-    repo: Accio-Lab/occamy-1.0-GGUF
-    file: occamy-1.0-Q4_K_M.gguf
-    mmproj: mmproj-occamy-1.0-F16.gguf
-    upstream: Qwen/Qwen3.6-35B-A3B
-    tags: [coding, moe]
-    backend: rocm
-    ctx: 131072
-    nCpuMoe: 24
-    kvCache: q8_0
-
-  gemma4-26b-a4b-uncensored:
-    name: Gemma 4 26B HauhauCS
-    repo: HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP
-    file: Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf
-    mmproj: mmproj-Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-BF16.gguf
-    tags: [abliterated, moe]
-    backend: rocm
-    ctx: 131072
-    nCpuMoe: 16
-    kvCache: q8_0
-
-  meromero-26b-a4b-heretic:
-    name: MeroMero 26B Heretic
-    repo: llmfan46/G4-MeroMero-26B-A4B-it-uncensored-heretic-GGUF
-    file: G4-MeroMero-26B-A4B-it-uncensored-heretic-Q4_K_M.gguf
-    mmproj: G4-MeroMero-26B-A4B-it-uncensored-heretic-mmproj-BF16.gguf
-    tags: [abliterated, moe]
-    backend: rocm
-    ctx: 131072
-    nCpuMoe: 16
-    kvCache: q8_0

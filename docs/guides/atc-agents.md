@@ -10,13 +10,13 @@ leaves the label as it is. `--rm <name>` removes an agent that a profile wrote, 
    `llm profile` reads its chat template from the GGUF:
 
    ```sh
-   llm pull qwen3.6-35b-a3b-heretic
+   llm pull qwen4-35b-a3b-heretic
    ```
 
 2. Add the agent:
 
    ```sh
-   llm profile qwen3.6-35b-a3b-heretic --name local-heretic
+   llm profile qwen4-35b-a3b-heretic --name local-heretic
    ```
 
 3. Restart the atc daemon, so it loads the agent.

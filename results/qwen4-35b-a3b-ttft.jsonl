@@ -1,0 +1,4 @@
+{"run":"2026-12-17T14:14:13.550Z","model_id":"qwen4-35b-a3b","backend":"rocm","phase":"cold","rep":0,"ttft_ms":26361,"completion_tokens":128,"tok_s":34.83269336258914}
+{"run":"2026-12-17T14:14:13.550Z","model_id":"qwen4-35b-a3b","backend":"rocm","phase":"warm","rep":1,"ttft_ms":205,"completion_tokens":128,"tok_s":36.007938758151404}
+{"run":"2026-12-17T14:14:13.550Z","model_id":"qwen4-35b-a3b","backend":"rocm","phase":"warm","rep":2,"ttft_ms":169,"completion_tokens":128,"tok_s":37.080291970802925}
+{"run":"2026-12-17T14:14:13.550Z","model_id":"qwen4-35b-a3b","backend":"rocm","phase":"warm","rep":3,"ttft_ms":182,"completion_tokens":128,"tok_s":35.37604456824513}
