@@ -70,8 +70,9 @@ results/        the rows that `llm bench` appends, one file per model and backen
   call returns. A child of the PowerShell that WSL launched keeps the call open.
 - WSL uses NAT networking, so the Windows host is the default route in `ip route show default`. Read
   it on every call, because it changes between WSL starts.
-- llama.cpp sees two Vulkan devices: `Vulkan0` is the RX 9070 XT and `Vulkan1` is the integrated
-  GPU. ROCm numbers them the other way: `ROCm1` is the RX 9070 XT. Always pass the device.
+- From build b13413, llama.cpp sees only the RX 9070 XT, as `Vulkan0` and `ROCm0`. Older builds also
+  saw the integrated GPU and called the RX 9070 XT `ROCm1`. Always pass the device, and check it
+  with `llama-bench --list-devices` after `llm install` moves to a new build.
 - The ROCm build needs the ROCm library folder on PATH. Set it in the llama-server process
   environment only, never system-wide.
 - Run a script as administrator through `Start-Process -Verb RunAs`, which shows one UAC prompt, and

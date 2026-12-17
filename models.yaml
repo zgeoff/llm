@@ -3,7 +3,7 @@ machine:
   modelsDir: 'D:\models'
   binDir: 'C:\llm\bin'
   rocmLibDir: 'C:\llm\rocm-10.0\Lib\site-packages\_rocm_sdk_libraries\bin'
-  devices: { vulkan: Vulkan0, rocm: ROCm1 }
+  devices: { vulkan: Vulkan0, rocm: ROCm0 }
   llamaSwap:
     {
       listen: '0.0.0.0:8181',
