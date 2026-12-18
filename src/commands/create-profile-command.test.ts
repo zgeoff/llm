@@ -134,7 +134,7 @@ test('it backs the config up before it writes and tells the owner to restart atc
 
   const files = await ctx.listFiles();
 
-  expect(files).toContain(ctx.backupName('profile-example-model'));
+  expect(files).toContain(ctx.backupName('profile-local-example-model'));
   expect(ctx.printed[0]).toContain('restart the atc daemon to load it');
 });
 
@@ -149,7 +149,7 @@ test('it keeps the backup as the config was before the write', async () => {
   await Bun.write(ctx.atcConfigPath, JSON.stringify(startingConfig));
   await ctx.run(['profile', 'example-model']);
 
-  const backup = await ctx.readBackup('profile-example-model');
+  const backup = await ctx.readBackup('profile-local-example-model');
 
   expect(backup).toStrictEqual(startingConfig);
 });

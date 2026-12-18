@@ -93,9 +93,9 @@ results/        the rows that `llm bench` appends, one file per model and backen
   llama-swap at the host IP, read again on each request. `install` writes
   `~/.config/systemd/user/llm-proxy.service` and runs `systemctl --user`.
 - `llm profile` edits `~/.config/atc/config.json` after a backup named
-  `config.json.bak-<UTC stamp>-profile-<id>`. It never restarts atc. A test points `atcConfigPath`
-  and `homeDir` at a temp folder and fakes `runProcess`, so no test reads the real atc config or
-  runs `systemctl`.
+  `config.json.bak-<UTC stamp>-profile-<agent name>`. It never restarts atc. A test points
+  `atcConfigPath` and `homeDir` at a temp folder and fakes `runProcess`, so no test reads the real
+  atc config or runs `systemctl`.
 - In WSL, `ls` is an alias for `eza --icons` and can hang a non-interactive shell. Use `command ls`.
 
 ## Dependencies

@@ -96,7 +96,7 @@ export function createProfileCommand(dependencies: CLIDependencies) {
       const backupPath = buildBackupPath(
         dependencies.atcConfigPath,
         new Date(dependencies.clock.now()),
-        `profile-${modelID}`,
+        `profile-${name}`,
       );
 
       await writeATCConfig(dependencies.atcConfigPath, backupPath, {
