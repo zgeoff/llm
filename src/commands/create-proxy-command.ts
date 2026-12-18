@@ -8,6 +8,7 @@ import { CLIError } from '../cli-error.ts';
 import { buildProxyUnitPath } from '../proxy/build-proxy-unit-path.ts';
 import { buildSystemdUnit } from '../proxy/build-systemd-unit.ts';
 import { createProxyServer } from '../proxy/create-proxy-server.ts';
+import { probeTCPPort } from '../proxy/probe-tcp-port.ts';
 import { probeLlamaSwap } from '../serving/probe-llama-swap.ts';
 
 const actions = ['run', 'install', 'uninstall', 'status'] as const;
@@ -54,6 +55,7 @@ async function runProxy(dependencies: CLIDependencies): Promise<void> {
   const server = createProxyServer({
     machine: catalog.machine,
     readDefaultRoute: dependencies.readDefaultRoute,
+    probeLlamaSwap: (url) => probeTCPPort(url, 3000),
     port: catalog.machine.proxy.port,
   });
 

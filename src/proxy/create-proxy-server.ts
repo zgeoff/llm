@@ -6,6 +6,7 @@ import { transformRequestBody } from './transform-request-body.ts';
 interface ProxyOptions {
   readonly machine: Machine;
   readonly readDefaultRoute: () => Promise<string>;
+  readonly probeLlamaSwap: (url: string) => Promise<boolean>;
 
   // 0 asks the OS for a free port.
   readonly port: number;
@@ -31,6 +32,13 @@ async function forwardRequest(request: Request, options: ProxyOptions): Promise<
     const hostIP = await readWindowsHostIP(options.readDefaultRoute);
 
     const target = buildLlamaSwapURL(options.machine, hostIP);
+
+    if (!(await options.probeLlamaSwap(target))) {
+      return new Response(
+        `llm proxy cannot reach llama-swap at ${target}: start it with llm up\n`,
+        { status: 502 },
+      );
+    }
 
     const requestText =
       request.method === 'GET' || request.method === 'HEAD' ? undefined : await request.text();

@@ -10,6 +10,7 @@ function setupTest(initialRoute = 'default via 172.28.80.1 dev eth0\n') {
   const proxy = createProxyServer({
     machine: buildCatalog().machine,
     readDefaultRoute: () => Promise.resolve(route),
+    probeLlamaSwap: () => Promise.resolve(true),
     port: 0,
   });
 
@@ -164,4 +165,27 @@ test('it answers 502 when there is no default route', async () => {
 
   expect(response.status).toBe(502);
   expect(text).toContain('cannot find the Windows host');
+});
+
+test('it answers 502 and names llm up when llama-swap is not listening', async () => {
+  const proxy = createProxyServer({
+    machine: buildCatalog().machine,
+    readDefaultRoute: () => Promise.resolve('default via 172.28.80.1 dev eth0\n'),
+    probeLlamaSwap: () => Promise.resolve(false),
+    port: 0,
+  });
+
+  onTestFinished(() => proxy.stop(true));
+
+  const response = await fetch(`http://127.0.0.1:${proxy.port}/v1/messages`, {
+    method: 'POST',
+    body: '{}',
+  });
+
+  const text = await response.text();
+
+  expect({ status: response.status, text }).toStrictEqual({
+    status: 502,
+    text: 'llm proxy cannot reach llama-swap at http://172.28.80.1:8181: start it with llm up\n',
+  });
 });
