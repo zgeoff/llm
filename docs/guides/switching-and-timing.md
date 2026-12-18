@@ -13,8 +13,8 @@ also reads.
 unloads one model, or every model when no id is given:
 
 ```sh
-llm load qwen4-35b-a3b
-llm unload qwen4-35b-a3b
+llm load qwen4-35b-a3b-heretic
+llm unload qwen4-35b-a3b-heretic
 llm unload
 ```
 
@@ -37,7 +37,7 @@ rows go to `results/<id>-ttft.jsonl`. `llm compare` tabulates the latest bench a
 model and backend, for the ids you name or for all of them:
 
 ```sh
-llm ttft qwen4-35b-a3b --reps 3
+llm ttft qwen4-35b-a3b-heretic --reps 3
 llm compare
 ```
 
