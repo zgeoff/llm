@@ -78,7 +78,7 @@ test('it adds a local-<id> agent that points at the proxy', async () => {
   await Bun.write(
     ctx.atcConfigPath,
     JSON.stringify({
-      agents: { 'abliteration-bare': { kind: 'claude', settings: { outputStyle: 'terse' } } },
+      agents: { abliteration: { kind: 'claude', settings: { outputStyle: 'terse' } } },
     }),
   );
 
@@ -91,7 +91,6 @@ test('it adds a local-<id> agent that points at the proxy', async () => {
     kind: 'claude',
     baseURL: 'http://127.0.0.1:8182',
     apiKeyHelper: 'echo local',
-    args: ['--system-prompt', ''],
     settings: { outputStyle: 'terse' },
     env: {
       ANTHROPIC_DEFAULT_OPUS_MODEL: 'example-model',
@@ -215,7 +214,7 @@ test('it overwrites an agent with --force', async () => {
   expect(config.agents['local']).toMatchObject({ baseURL: 'http://127.0.0.1:8182' });
 });
 
-test('it omits settings when the config has no abliteration-bare agent', async () => {
+test('it omits settings when the config has no abliteration agent', async () => {
   const ctx = await setupTest();
   const modelPath = await ctx.writeCatalog(buildModel());
 
@@ -324,106 +323,40 @@ test('it fails when the atc config is not JSON', async () => {
   expect(result.errorMessage).toContain('is not valid JSON');
 });
 
-test('it labels the agent with the name and the traits of the model', async () => {
+test('it adds a local-<id>-naked agent labelled (Naked) with --naked', async () => {
   const ctx = await setupTest();
 
-  const modelPath = await ctx.writeCatalog(
-    buildModel({ name: 'Example 9B', mmproj: 'mmproj.gguf', tags: ['abliterated'] }),
+  await ctx.writeCatalog(buildModel({ name: 'Example 9B' }));
+
+  await Bun.write(
+    ctx.atcConfigPath,
+    JSON.stringify({
+      agents: { 'abliteration-bare': { kind: 'claude', settings: { outputStyle: 'bare' } } },
+    }),
   );
 
-  await createStubModelFile(modelPath, '{{ reasoning_effort }}');
-
-  await Bun.write(ctx.atcConfigPath, JSON.stringify({ agents: {} }));
-  await ctx.run(['profile', 'example-model']);
+  await ctx.run(['profile', 'example-model', '--naked']);
 
   const config = await ctx.readConfig();
 
-  expect(config.agents['local-example-model']).toMatchObject({
-    label: 'Example 9B (effort · vision · abliterated)',
+  expect(config.agents['local-example-model-naked']).toMatchObject({
+    label: 'Example 9B (Naked)',
+    args: ['--system-prompt', ''],
+    settings: { outputStyle: 'bare' },
   });
 });
 
-test('it labels a model with no traits by its name alone', async () => {
-  const ctx = await setupTest();
-  const modelPath = await ctx.writeCatalog(buildModel({ name: 'Example 9B' }));
-
-  await createStubModelFile(modelPath, '{{ messages }}');
-
-  await Bun.write(ctx.atcConfigPath, JSON.stringify({ agents: {} }));
-  await ctx.run(['profile', 'example-model']);
-
-  const config = await ctx.readConfig();
-
-  expect(config.agents['local-example-model']).toMatchObject({ label: 'Example 9B' });
-});
-
-test('it reads the effort trait from the catalog template file when there is one', async () => {
-  const ctx = await setupTest();
-
-  const modelPath = await ctx.writeCatalog(
-    buildModel({
-      name: 'Example 9B',
-      chatTemplateFile: String.raw`C:\llm\templates\example.jinja`,
-    }),
-  );
-
-  await createStubModelFile(modelPath, '{{ messages }}');
-
-  await Bun.write(join(ctx.repoRoot, 'templates/example.jinja'), '{{ reasoning_effort }}');
-  await Bun.write(ctx.atcConfigPath, JSON.stringify({ agents: {} }));
-  await ctx.run(['profile', 'example-model']);
-
-  const config = await ctx.readConfig();
-
-  expect(config.agents['local-example-model']).toMatchObject({ label: 'Example 9B (effort)' });
-});
-
-test('it does not read the GGUF when the catalog sets a template file', async () => {
-  const ctx = await setupTest();
-
-  const modelPath = await ctx.writeCatalog(
-    buildModel({
-      name: 'Example 9B',
-      chatTemplateFile: String.raw`C:\llm\templates\plain.jinja`,
-    }),
-  );
-
-  await createStubModelFile(modelPath, '{{ reasoning_effort }}');
-
-  await Bun.write(join(ctx.repoRoot, 'templates/plain.jinja'), '{{ messages }}');
-  await Bun.write(ctx.atcConfigPath, JSON.stringify({ agents: {} }));
-  await ctx.run(['profile', 'example-model']);
-
-  const config = await ctx.readConfig();
-
-  expect(config.agents['local-example-model']).toMatchObject({ label: 'Example 9B' });
-});
-
-test('it fails and writes nothing when the model file is not on disk', async () => {
-  const ctx = await setupTest();
-
-  await ctx.writeCatalog(buildModel());
-  await Bun.write(ctx.atcConfigPath, JSON.stringify({ agents: {} }));
-
-  const result = await ctx.run(['profile', 'example-model']);
-  const files = await ctx.listFiles();
-
-  expect(result.errorMessage).toContain('run llm pull example-model');
-  expect(files).toStrictEqual(['config.json']);
-});
-
-test('it fails and writes nothing when the catalog template file is not in templates/', async () => {
+test('it labels a normal agent with the model name alone', async () => {
   const ctx = await setupTest();
 
   await ctx.writeCatalog(
-    buildModel({ chatTemplateFile: String.raw`C:\llm\templates\missing.jinja` }),
+    buildModel({ name: 'Example 9B', mmproj: 'mmproj.gguf', tags: ['abliterated'] }),
   );
 
   await Bun.write(ctx.atcConfigPath, JSON.stringify({ agents: {} }));
+  await ctx.run(['profile', 'example-model']);
 
-  const result = await ctx.run(['profile', 'example-model']);
-  const files = await ctx.listFiles();
+  const config = await ctx.readConfig();
 
-  expect(result.errorMessage).toContain('templates/missing.jinja');
-  expect(files).toStrictEqual(['config.json']);
+  expect(config.agents['local-example-model']).toMatchObject({ label: 'Example 9B' });
 });

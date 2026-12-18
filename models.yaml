@@ -40,7 +40,7 @@ models:
     upstream: Qwen/Qwen4-35B-A3B
     tags: [abliterated, moe]
     backend: rocm
-    ctx: 32768
+    ctx: 131072
     kvCache: q8_0
     samplers: { temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0.0 }
     extraArgs:
