@@ -224,3 +224,21 @@ test('it quotes an extra argument that holds a backslash, so a trailing one surv
 
   expect(config.models['slot-model']?.cmd).toEndWith(String.raw`--slot-save-path "D:\slots\\"`);
 });
+
+test('it keeps the models of a group loaded together, apart from every other model', () => {
+  const config = buildLlamaSwapConfig(
+    buildCatalog({
+      models: { judge: buildModel(), writer: buildModel(), loner: buildModel() },
+      groups: { pair: ['judge', 'writer'] },
+    }),
+  );
+
+  expect(config.routing).toStrictEqual({
+    router: {
+      use: 'group',
+      settings: {
+        groups: { pair: { swap: false, exclusive: true, members: ['judge', 'writer'] } },
+      },
+    },
+  });
+});

@@ -12,14 +12,28 @@ interface LlamaSwapModel {
   readonly disableKeepAlives: true;
 }
 
+interface LlamaSwapGroup {
+  readonly swap: false;
+  readonly exclusive: true;
+  readonly members: readonly string[];
+}
+
+interface LlamaSwapRouting {
+  readonly router: {
+    readonly use: 'group';
+    readonly settings: { readonly groups: Readonly<Record<string, LlamaSwapGroup>> };
+  };
+}
+
 export interface LlamaSwapConfig {
   readonly startPort: number;
   readonly globalTTL: number;
   readonly models: Readonly<Record<string, LlamaSwapModel>>;
+  readonly routing?: LlamaSwapRouting;
 }
 
-// Keys follow docs/config.example.yaml in mostlygeek/llama-swap: startPort, globalTTL, and per
-// model cmd, env, ttl and disableKeepAlives. llama-swap splits cmd with Windows quoting rules on
+// Keys follow docs/config.example.yaml in mostlygeek/llama-swap: startPort, globalTTL, routing, and
+// per model cmd, env, ttl and disableKeepAlives. llama-swap splits cmd with Windows quoting rules on
 // Windows, so a double-quoted path keeps its backslashes and a single quote is not a quote.
 export function buildLlamaSwapConfig(catalog: Catalog): LlamaSwapConfig {
   const models = Object.entries(catalog.models).map(
@@ -30,6 +44,7 @@ export function buildLlamaSwapConfig(catalog: Catalog): LlamaSwapConfig {
     startPort: catalog.machine.llamaSwap.startPort,
     globalTTL: catalog.machine.llamaSwap.globalTTL,
     models: Object.fromEntries(models),
+    ...(catalog.groups === undefined ? {} : { routing: buildRouting(catalog.groups) }),
   };
 }
 
@@ -142,4 +157,13 @@ function quoteArgument(value: string): string {
     .replace(/(?<slashes>\\+)$/u, (_match, slashes: string) => `${slashes}${slashes}`);
 
   return `"${escaped}"`;
+}
+
+// The members stay loaded together, and loading a model outside the group unloads them all.
+function buildRouting(groups: NonNullable<Catalog['groups']>): LlamaSwapRouting {
+  const entries = Object.entries(groups).map(
+    ([name, members]) => [name, { swap: false, exclusive: true, members }] as const,
+  );
+
+  return { router: { use: 'group', settings: { groups: Object.fromEntries(entries) } } };
 }

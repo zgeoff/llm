@@ -232,3 +232,19 @@ test('it rejects a chat template file that is not an absolute Windows path', () 
     path: ['models', 'example-model', 'chatTemplateFile'],
   });
 });
+
+test.each([
+  ['a model that the catalog does not have', { pair: ['judge', 'ghost'] }, 'ghost is not a model'],
+  [
+    'a model in two groups',
+    { first: ['judge', 'writer'], second: ['judge', 'writer'] },
+    'judge is already in a group',
+  ],
+  ['a group of one', { alone: ['judge'] }, 'a group needs at least two models'],
+])('it rejects %s', (_title, groups, message) => {
+  const result = catalogSchema.safeParse(
+    buildCatalog({ models: { judge: buildModel(), writer: buildModel() }, groups }),
+  );
+
+  expect(result.error?.issues[0]?.message).toContain(message);
+});

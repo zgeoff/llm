@@ -72,6 +72,9 @@ const modelSchema = z.strictObject({
   strataConfig: windowsPathSchema.optional(),
 });
 
+const groupNameSchema = z.string().regex(kebabCasePattern, 'a group name must be kebab-case');
+const groupMembersSchema = z.array(z.string()).min(2, 'a group needs at least two models');
+
 export const catalogSchema = z
   .strictObject({
     machine: machineSchema,
@@ -84,6 +87,32 @@ export const catalogSchema = z
         ),
       modelSchema,
     ),
+    groups: z.record(groupNameSchema, groupMembersSchema).optional(),
+  })
+  .superRefine((catalog, ctx) => {
+    const grouped = new Set<string>();
+
+    for (const [name, members] of Object.entries(catalog.groups ?? {})) {
+      for (const [index, id] of members.entries()) {
+        if (!Object.hasOwn(catalog.models, id)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['groups', name, index],
+            message: `${id} is not a model in the catalog`,
+          });
+        }
+
+        if (grouped.has(id)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['groups', name, index],
+            message: `${id} is already in a group, and a model can be in only one`,
+          });
+        }
+
+        grouped.add(id);
+      }
+    }
   })
   .superRefine((catalog, ctx) => {
     if (catalog.machine.strataDir !== undefined) {

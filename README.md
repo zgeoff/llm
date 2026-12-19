@@ -94,6 +94,10 @@ with its tools off, and `llm ls` shows its backend as `strata`.
 Edit [`models.yaml`](./models.yaml) to change the machine paths, the backend of each model (Vulkan
 or ROCm), and every model's repo, file, context size and launch options.
 
+llama-swap keeps one model loaded at a time. To keep several small models loaded together, list
+their ids under a name in `groups`, and check that they fit in VRAM at once. Loading a model outside
+the group unloads the whole group.
+
 ## Layout
 
 - `src/` holds the CLI: one file per command under `src/commands/`, the catalog schema, and the
