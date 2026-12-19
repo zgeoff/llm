@@ -54,6 +54,35 @@ test('it gives a ROCm model its device, its library path and --n-cpu-moe', () =>
   });
 });
 
+test('it serves a Strata model through Strata with no API key and no tools', () => {
+  const catalog = buildCatalog({
+    models: {
+      'strata-model': buildModel({
+        backend: 'rocm',
+        strataConfig: String.raw`C:\strata\install\model.json`,
+      }),
+    },
+  });
+
+  const config = buildLlamaSwapConfig({
+    ...catalog,
+    machine: { ...catalog.machine, strataDir: String.raw`C:\strata\terminal` },
+  });
+
+  expect(config.models['strata-model']).toStrictEqual({
+    cmd: [
+      String.raw`"C:\strata\terminal\python\python.exe"`,
+      String.raw`"C:\strata\terminal\serve\server.py"`,
+      '--engine strata',
+      String.raw`--config "C:\strata\install\model.json"`,
+      '--host 127.0.0.1',
+      `--port \${PORT}`,
+      '--offline --no-api-key',
+    ].join(' '),
+    disableKeepAlives: true,
+  });
+});
+
 test('it sets no environment for a Vulkan model', () => {
   const config = buildLlamaSwapConfig(buildCatalog());
 
@@ -194,4 +223,22 @@ test('it quotes an extra argument that holds a backslash, so a trailing one surv
   );
 
   expect(config.models['slot-model']?.cmd).toEndWith(String.raw`--slot-save-path "D:\slots\\"`);
+});
+
+test('it keeps the models of a group loaded together, apart from every other model', () => {
+  const config = buildLlamaSwapConfig(
+    buildCatalog({
+      models: { judge: buildModel(), writer: buildModel(), loner: buildModel() },
+      groups: { pair: ['judge', 'writer'] },
+    }),
+  );
+
+  expect(config.routing).toStrictEqual({
+    router: {
+      use: 'group',
+      settings: {
+        groups: { pair: { swap: false, exclusive: true, members: ['judge', 'writer'] } },
+      },
+    },
+  });
 });

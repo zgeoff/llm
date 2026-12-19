@@ -61,6 +61,29 @@ test('it lists each catalog model with its size and checksum state', async () =>
   ]);
 });
 
+test('it sums every part of split weights and needs a checksum for each', async () => {
+  const ctx = await setupTest();
+
+  const folder = join(ctx.root, 'mnt', 'd', 'models', 'example-org', 'example-model-GGUF', 'Q4');
+
+  const catalog = buildCatalog({
+    models: { 'split-model': buildModel({ file: 'Q4/model-00001-of-00002.gguf', tags: [] }) },
+  });
+
+  await Bun.write(join(ctx.root, 'models.yaml'), Bun.YAML.stringify(catalog));
+  await Bun.write(join(folder, 'model-00001-of-00002.gguf'), 'x'.repeat(1000));
+  await Bun.write(join(folder, 'model-00001-of-00002.gguf.sha256'), `${'a'.repeat(64)}\n`);
+  await Bun.write(join(folder, 'model-00002-of-00002.gguf'), 'x'.repeat(500));
+  await ctx.run(['ls']);
+
+  expect(ctx.printed).toStrictEqual([
+    [
+      'ID           TAGS  BACKEND  SIZE    SHA CHECKED',
+      'split-model  -     vulkan   1.5 KB  -',
+    ].join('\n'),
+  ]);
+});
+
 test('it shows a dash for a model that is not on disk', async () => {
   const ctx = await setupTest();
 

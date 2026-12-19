@@ -1,5 +1,6 @@
 import { joinWindowsPath } from '../windows/join-windows-path.ts';
 import { buildModelFolderPath } from './build-model-folder-path.ts';
+import { collectSplitFilePaths } from './collect-split-file-paths.ts';
 import type { Machine, Model } from './types.ts';
 
 interface ModelFile {
@@ -8,12 +9,17 @@ interface ModelFile {
   readonly path: string;
 }
 
-// The files that make up a model: the weights and, when the entry has one, the vision projector.
+// The files that make up a model: every part of the weights and, when the entry has one, the
+// vision projector.
 export function collectModelFiles(machine: Machine, model: Model): ModelFile[] {
   const folder = buildModelFolderPath(machine, model);
 
   return [
-    { kind: 'model', fileName: model.file, path: joinWindowsPath(folder, model.file) },
+    ...collectSplitFilePaths(model.file).map((fileName) => ({
+      kind: 'model' as const,
+      fileName,
+      path: joinWindowsPath(folder, ...fileName.split('/')),
+    })),
     ...(model.mmproj === undefined
       ? []
       : [

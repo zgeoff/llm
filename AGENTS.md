@@ -70,8 +70,9 @@ results/        the rows that `llm bench` appends, one file per model and backen
   call returns. A child of the PowerShell that WSL launched keeps the call open.
 - WSL uses NAT networking, so the Windows host is the default route in `ip route show default`. Read
   it on every call, because it changes between WSL starts.
-- llama.cpp sees two Vulkan devices: `Vulkan0` is the RX 9070 XT and `Vulkan1` is the integrated
-  GPU. ROCm numbers them the other way: `ROCm1` is the RX 9070 XT. Always pass the device.
+- From build b13413, llama.cpp sees only the RX 9070 XT, as `Vulkan0` and `ROCm0`. Older builds also
+  saw the integrated GPU and called the RX 9070 XT `ROCm1`. Always pass the device, and check it
+  with `llama-bench --list-devices` after `llm install` moves to a new build.
 - The ROCm build needs the ROCm library folder on PATH. Set it in the llama-server process
   environment only, never system-wide.
 - Run a script as administrator through `Start-Process -Verb RunAs`, which shows one UAC prompt, and
@@ -82,15 +83,19 @@ results/        the rows that `llm bench` appends, one file per model and backen
   prints the rule to run. The rule is scoped to the WSL interface alias, never to a subnet, because
   the WSL NAT subnet can change between WSL starts.
 - The llama-swap config sets the ROCm `PATH` as a static value, never `${env.PATH}`.
-- `llm down`, and `llm bench` when llama-swap runs, stop every `llama-server` on the host. Do not
-  run them while a manual server runs.
+- `llm down`, and `llm bench` when llama-swap runs, stop every `llama-server`, every `strata` engine
+  and every Python in the Strata Terminal folder on the host. Do not run them while a manual server
+  runs.
+- A model with `strataConfig` runs Strata's `serve/server.py` with `--offline`, because Strata's
+  tools can read and change files on the host. Strata names a run config after the model size, so
+  two catalog models of one size share one config.
 - `llm proxy run` listens on `127.0.0.1:<machine.proxy.port>` in the catalog and forwards to
   llama-swap at the host IP, read again on each request. `install` writes
   `~/.config/systemd/user/llm-proxy.service` and runs `systemctl --user`.
 - `llm profile` edits `~/.config/atc/config.json` after a backup named
-  `config.json.bak-<UTC stamp>-profile-<id>`. It never restarts atc. A test points `atcConfigPath`
-  and `homeDir` at a temp folder and fakes `runProcess`, so no test reads the real atc config or
-  runs `systemctl`.
+  `config.json.bak-<UTC stamp>-profile-<agent name>`. It never restarts atc. A test points
+  `atcConfigPath` and `homeDir` at a temp folder and fakes `runProcess`, so no test reads the real
+  atc config or runs `systemctl`.
 - In WSL, `ls` is an alias for `eza --icons` and can hang a non-interactive shell. Use `command ls`.
 
 ## Dependencies

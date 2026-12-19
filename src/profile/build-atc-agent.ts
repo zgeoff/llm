@@ -8,6 +8,9 @@ interface ATCAgentOptions {
   readonly model: Model;
   readonly proxyURL: string;
 
+  // A naked agent runs claude-bare with an empty system prompt and no Explore or Plan subagents.
+  readonly naked: boolean;
+
   // atc runs `bin` as given and never expands `~`, so the path is absolute.
   readonly homeDir: string;
 
@@ -19,8 +22,12 @@ export function buildATCAgent(options: ATCAgentOptions): Record<string, unknown>
   return {
     kind: 'claude',
     label: options.label,
-    bin: join(options.homeDir, '.local', 'bin', 'claude-bare'),
-    args: ['--system-prompt', ''],
+    ...(options.naked
+      ? {
+          bin: join(options.homeDir, '.local', 'bin', 'claude-bare'),
+          args: ['--system-prompt', ''],
+        }
+      : {}),
     baseURL: options.proxyURL,
     apiKeyHelper: 'echo local',
     ...(options.settings === undefined ? {} : { settings: options.settings }),
@@ -31,7 +38,7 @@ export function buildATCAgent(options: ATCAgentOptions): Record<string, unknown>
       ANTHROPIC_DEFAULT_HAIKU_MODEL: options.modelID,
       CLAUDE_CODE_MAX_CONTEXT_TOKENS: String(options.model.ctx),
       CLAUDE_CODE_ATTRIBUTION_HEADER: '0',
-      CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS: '1',
+      ...(options.naked ? { CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS: '1' } : {}),
       API_TIMEOUT_MS: '1800000',
       [profileMarkerKey]: '1',
     },

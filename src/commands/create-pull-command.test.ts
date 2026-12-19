@@ -76,6 +76,33 @@ test('it downloads the model and its projector through PowerShell', async () => 
   expect(ctx.powerShell.scripts[1]).toContain('resolve/main/proj.gguf');
 });
 
+test('it downloads every part of split weights into their repo folder', async () => {
+  const ctx = await setupTest();
+
+  const catalog = buildCatalog({
+    models: { 'split-model': buildModel({ file: 'Q4 XL/model-00001-of-00002.gguf' }) },
+  });
+
+  await Bun.write(join(ctx.root, 'models.yaml'), Bun.YAML.stringify(catalog));
+
+  ctx.serveTree({
+    'Q4 XL/model-00001-of-00002.gguf': 1000,
+    'Q4 XL/model-00002-of-00002.gguf': 500,
+  });
+
+  const result = await ctx.run(['pull', 'split-model']);
+
+  expect(result.exitCode).toBe(0);
+  expect(ctx.powerShell.scripts).toHaveLength(2);
+
+  expect(ctx.powerShell.scripts[0]).toContain(
+    String.raw`$folder = 'D:\models\example-org\example-model-GGUF\Q4 XL'`,
+  );
+
+  expect(ctx.powerShell.scripts[0]).toContain("$name = 'model-00001-of-00002.gguf'");
+  expect(ctx.powerShell.scripts[1]).toContain('resolve/main/Q4%20XL/model-00002-of-00002.gguf');
+});
+
 test('it leaves the projector out unless --mmproj is set', async () => {
   const ctx = await setupTest();
 

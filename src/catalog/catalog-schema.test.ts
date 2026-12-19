@@ -43,6 +43,31 @@ test('it accepts a complete catalog and returns it unchanged', () => {
   expect(catalogSchema.safeParse(payload).data).toStrictEqual(payload);
 });
 
+test('it rejects a Strata model when the machine block names no Strata folder', () => {
+  const result = catalogSchema.safeParse(
+    buildCatalog({
+      models: { 'strata-model': buildModel({ strataConfig: String.raw`C:\strata\model.json` }) },
+    }),
+  );
+
+  expect(result.error?.issues).toPartiallyContain({
+    path: ['models', 'strata-model', 'strataConfig'],
+  });
+});
+
+test('it accepts a Strata model when the machine block names the Strata folder', () => {
+  const catalog = buildCatalog({
+    models: { 'strata-model': buildModel({ strataConfig: String.raw`C:\strata\model.json` }) },
+  });
+
+  const result = catalogSchema.safeParse({
+    ...catalog,
+    machine: { ...catalog.machine, strataDir: String.raw`C:\strata\terminal` },
+  });
+
+  expect(result.success).toBe(true);
+});
+
 test('it rejects an unknown key on a model', () => {
   const result = catalogSchema.safeParse({
     ...buildCatalog(),
@@ -145,12 +170,36 @@ test('it rejects a models directory that is not an absolute Windows path', () =>
   expect(result.error?.issues).toPartiallyContain({ path: ['machine', 'modelsDir'] });
 });
 
-test('it rejects a model file with a folder in its name', () => {
+test('it accepts a model file in a folder of the repo', () => {
+  const catalog = buildCatalog({
+    models: { 'example-model': buildModel({ file: 'Q4_K_M/model-00001-of-00002.gguf' }) },
+  });
+
+  expect(catalogSchema.parse(catalog)).toStrictEqual(catalog);
+});
+
+test.each([String.raw`sub\model.gguf`, 'sub/../model.gguf', '/model.gguf', 'sub//model.gguf'])(
+  'it rejects the model file %s that is not a plain path inside the repo',
+  (file) => {
+    const result = catalogSchema.safeParse(
+      buildCatalog({ models: { 'example-model': buildModel({ file }) } }),
+    );
+
+    expect(result.error?.issues).toPartiallyContain({ path: ['models', 'example-model', 'file'] });
+  },
+);
+
+test('it rejects a model file that names a later part of a split GGUF', () => {
   const result = catalogSchema.safeParse(
-    buildCatalog({ models: { 'example-model': buildModel({ file: 'sub/model.gguf' }) } }),
+    buildCatalog({
+      models: { 'example-model': buildModel({ file: 'model-00002-of-00002.gguf' }) },
+    }),
   );
 
-  expect(result.error?.issues).toPartiallyContain({ path: ['models', 'example-model', 'file'] });
+  expect(result.error?.issues).toPartiallyContain({
+    path: ['models', 'example-model', 'file'],
+    message: 'must name the first part of a split GGUF, -00001-of-',
+  });
 });
 
 test('it rejects a model file that climbs out of its folder', () => {
@@ -182,4 +231,20 @@ test('it rejects a chat template file that is not an absolute Windows path', () 
   expect(result.error?.issues).toPartiallyContain({
     path: ['models', 'example-model', 'chatTemplateFile'],
   });
+});
+
+test.each([
+  ['a model that the catalog does not have', { pair: ['judge', 'ghost'] }, 'ghost is not a model'],
+  [
+    'a model in two groups',
+    { first: ['judge', 'writer'], second: ['judge', 'writer'] },
+    'judge is already in a group',
+  ],
+  ['a group of one', { alone: ['judge'] }, 'a group needs at least two models'],
+])('it rejects %s', (_title, groups, message) => {
+  const result = catalogSchema.safeParse(
+    buildCatalog({ models: { judge: buildModel(), writer: buildModel() }, groups }),
+  );
+
+  expect(result.error?.issues[0]?.message).toContain(message);
 });

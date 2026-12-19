@@ -15,6 +15,25 @@ test('it lists the weights alone for a model with no projector', () => {
   ]);
 });
 
+test('it lists every part of split weights in their repo folder', () => {
+  const catalog = buildCatalog();
+
+  expect(
+    collectModelFiles(catalog.machine, buildModel({ file: 'Q4/model-00001-of-00002.gguf' })),
+  ).toStrictEqual([
+    {
+      kind: 'model',
+      fileName: 'Q4/model-00001-of-00002.gguf',
+      path: String.raw`D:\models\example-org\example-model-GGUF\Q4\model-00001-of-00002.gguf`,
+    },
+    {
+      kind: 'model',
+      fileName: 'Q4/model-00002-of-00002.gguf',
+      path: String.raw`D:\models\example-org\example-model-GGUF\Q4\model-00002-of-00002.gguf`,
+    },
+  ]);
+});
+
 test('it lists the projector after the weights, in the same folder', () => {
   const catalog = buildCatalog();
 

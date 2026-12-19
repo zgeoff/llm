@@ -1,5 +1,6 @@
 import { define } from 'gunshi';
 import { collectModelFiles } from '../catalog/collect-model-files.ts';
+import { pickEngineName } from '../catalog/pick-engine-name.ts';
 import { readCatalog } from '../catalog/read-catalog.ts';
 import type { CLIDependencies } from '../cli-dependencies.ts';
 import { formatBytes } from '../format/format-bytes.ts';
@@ -43,7 +44,7 @@ export function createLsCommand(dependencies: CLIDependencies) {
           return [
             id,
             model.tags.join(',') || '-',
-            model.backend,
+            pickEngineName(model),
             total === null ? '-' : formatBytes(total),
             checked ? 'yes' : '-',
           ];

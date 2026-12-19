@@ -2,21 +2,13 @@ import type { Model } from '../catalog/types.ts';
 
 interface AgentLabelOptions {
   readonly modelID: string;
-  readonly model: Pick<Model, 'name' | 'mmproj' | 'tags'>;
-
-  // Whether the chat template text reads `reasoning_effort`.
-  readonly readsReasoningEffort: boolean;
+  readonly model: Pick<Model, 'name'>;
+  readonly naked: boolean;
 }
 
-// `<name> (<traits>)`, with the traits in a fixed order and no parentheses when there are none.
+// The model's name, or its id when it has none, with ` (Naked)` for an agent with no system prompt.
 export function buildAgentLabel(options: AgentLabelOptions): string {
-  const traits = [
-    ...(options.readsReasoningEffort ? ['effort'] : []),
-    ...(options.model.mmproj === undefined ? [] : ['vision']),
-    ...(options.model.tags.includes('abliterated') ? ['abliterated'] : []),
-  ];
-
   const name = options.model.name ?? options.modelID;
 
-  return traits.length === 0 ? name : `${name} (${traits.join(' · ')})`;
+  return options.naked ? `${name} (Naked)` : name;
 }

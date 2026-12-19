@@ -2,6 +2,7 @@ import { appendFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { define } from 'gunshi';
 import { getModel } from '../catalog/get-model.ts';
+import { pickEngineName } from '../catalog/pick-engine-name.ts';
 import { readCatalog } from '../catalog/read-catalog.ts';
 import type { CLIDependencies } from '../cli-dependencies.ts';
 import { CLIError } from '../cli-error.ts';
@@ -60,7 +61,7 @@ export function createTTFTCommand(dependencies: CLIDependencies) {
         rows.push({
           run,
           model_id: ctx.values.id,
-          backend: model.backend,
+          backend: pickEngineName(model),
           phase,
           rep: index,
           ttft_ms: Math.round(measurement.ttftMs),
