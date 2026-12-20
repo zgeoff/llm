@@ -56,17 +56,6 @@ models:
     kvCache: f16
     extraArgs: ['-b', '8192', '-ub', '8192']
 
-  qwen3.5-9b-heretic:
-    name: Qwen3.5 9B Heretic
-    repo: llmfan46/Qwen3.5-9B-Ultra-Uncensored-Heretic-GGUF
-    file: Qwen3.5-9B-Ultra-Uncensored-Heretic-Q4_K_M.gguf
-    upstream: Qwen/Qwen3.5-9B
-    tags: [abliterated, small]
-    backend: rocm
-    ctx: 16384
-    kvCache: f16
-    samplers: { temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0.0 }
-
   # Evil Bob: the untrained base, with the writer, taste and judge add-ons from bob-bot. They load
   # switched off, and each request sets their strengths in its `lora` field, in this order.
   qwen3.5-9b-bob:
@@ -86,7 +75,3 @@ models:
         '-np',
         '4',
       ]
-
-# The models of a group stay loaded together. Loading any other model unloads the whole group.
-groups:
-  bob: [d1-2b, qwen3.5-9b-heretic]
