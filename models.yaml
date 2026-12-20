@@ -67,6 +67,26 @@ models:
     kvCache: f16
     samplers: { temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0.0 }
 
+  # Evil Bob: the untrained base, with the writer, taste and judge add-ons from bob-bot. They load
+  # switched off, and each request sets their strengths in its `lora` field, in this order.
+  qwen3.5-9b-bob:
+    name: Evil Bob 9B
+    repo: mradermacher/Qwen3.5-9B-Base-GGUF
+    file: Qwen3.5-9B-Base.Q4_K_M.gguf
+    upstream: Qwen/Qwen3.5-9B-Base
+    tags: [small, bob]
+    backend: rocm
+    ctx: 16384
+    kvCache: f16
+    extraArgs:
+      [
+        '--lora',
+        'D:\models\bob\writer.gguf,D:\models\bob\taste.gguf,D:\models\bob\judge.gguf',
+        '--lora-init-without-apply',
+        '-np',
+        '4',
+      ]
+
 # The models of a group stay loaded together. Loading any other model unloads the whole group.
 groups:
   bob: [d1-2b, qwen3.5-9b-heretic]
