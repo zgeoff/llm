@@ -32,20 +32,6 @@ models:
     extraArgs:
       ['--spec-type', 'draft-mtp', '--spec-draft-n-max', '2', '-ot', 'per_layer_token_embd=CPU']
 
-  qwen4-35b-a3b-heretic-q2:
-    name: Qwen4 35B Heretic Q2
-    repo: OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF
-    file: Qwen4-35B-A3B-Uncensored-Heretic-v3-GSQ-RCO-IQ2_S-00001-of-00002.gguf
-    strataConfig: 'C:\Users\User\AppData\Local\Strata\install\strata-qwen4-35b-a3b-gsq-rco-iq2_s.json'
-    upstream: Qwen/Qwen4-35B-A3B
-    tags: [abliterated, moe]
-    backend: rocm
-    ctx: 131072
-    kvCache: q8_0
-    samplers: { temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0.0 }
-    extraArgs:
-      ['--spec-type', 'draft-mtp', '--spec-draft-n-max', '2', '-ot', 'per_layer_token_embd=CPU']
-
   d1-2b:
     name: d1 2B
     repo: LiquidAI/d1-2B-GGUF
