@@ -2,8 +2,14 @@ import { expect, test } from 'bun:test';
 import { createFakeClock } from '@zgeoff/testing/clock';
 import { buildEventStreamResponse } from './build-event-stream-response.ts';
 
+function setupTest() {
+  return { clock: createFakeClock() };
+}
+
 test('it streams each line as an event', async () => {
-  const response = buildEventStreamResponse(createFakeClock(), [
+  const ctx = setupTest();
+
+  const response = buildEventStreamResponse(ctx.clock, [
     { afterMs: 0, line: 'data: one' },
     { afterMs: 0, line: 'data: two' },
   ]);
@@ -16,14 +22,14 @@ test('it streams each line as an event', async () => {
 });
 
 test('it moves the clock by the delay of each step', async () => {
-  const clock = createFakeClock();
+  const ctx = setupTest();
 
-  const response = buildEventStreamResponse(clock, [
+  const response = buildEventStreamResponse(ctx.clock, [
     { afterMs: 100, line: 'data: one' },
     { afterMs: 250, line: 'data: two' },
   ]);
 
   await response.text();
 
-  expect(clock.now()).toBe(350);
+  expect(ctx.clock.now()).toBe(350);
 });
