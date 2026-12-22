@@ -63,12 +63,12 @@ test('it doubles a single quote in the command line', async () => {
   expect(powerShell.scripts[0]).toContain(`server.exe --alias it''s`);
 });
 
-test('it rejects when PowerShell fails', () => {
+test('it rejects when PowerShell fails', async () => {
   const powerShell = buildFakePowerShell([
     { whenScriptIncludes: 'Win32_Process', result: { exitCode: 1, stderr: 'access denied' } },
   ]);
 
-  expect(
+  await expect(
     startDetached(powerShell.run, {
       command: 'server.exe',
       logPath: String.raw`C:\llm\logs\server.log`,

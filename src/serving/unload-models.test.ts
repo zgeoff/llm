@@ -34,14 +34,14 @@ test('it unloads one model by id', async () => {
   expect(ctx.paths).toStrictEqual(['/api/models/unload/example-model']);
 });
 
-test('it rejects with the answer when llama-swap refuses', () => {
+test('it rejects with the answer when llama-swap refuses', async () => {
   const ctx = setupTest();
 
   network.use(
     http.post(`${ctx.baseURL}/api/models/unload`, () => new HttpResponse('busy', { status: 500 })),
   );
 
-  expect(unloadModels(ctx.baseURL, null)).rejects.toThrow(
+  await expect(unloadModels(ctx.baseURL, null)).rejects.toThrow(
     'llama-swap could not unload its models: 500 busy',
   );
 });

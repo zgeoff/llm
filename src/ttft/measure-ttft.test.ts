@@ -88,24 +88,24 @@ test('it counts text chunks when the server sends no usage', async () => {
   expect(result.tokensPerSecond).toBe(10);
 });
 
-test('it rejects when the stream carries no text', () => {
+test('it rejects when the stream carries no text', async () => {
   const ctx = setupTest([{ afterMs: 0, line: 'data: [DONE]' }]);
 
-  expect(ctx.measure()).rejects.toThrow('example-model streamed no text');
+  await expect(ctx.measure()).rejects.toThrow('example-model streamed no text');
 });
 
-test('it rejects when the stream fails after some text', () => {
+test('it rejects when the stream fails after some text', async () => {
   const ctx = setupTest([
     { afterMs: 100, line: 'data: {"choices":[{"delta":{"content":"a"}}]}' },
     { afterMs: 100, line: 'data: {"error":{"message":"out of memory","code":500}}' },
   ]);
 
-  expect(ctx.measure()).rejects.toThrow(
+  await expect(ctx.measure()).rejects.toThrow(
     'example-model failed mid-stream: {"message":"out of memory","code":500}',
   );
 });
 
-test('it rejects with the answer when llama-swap refuses', () => {
+test('it rejects with the answer when llama-swap refuses', async () => {
   const ctx = setupTest([]);
 
   network.use(
@@ -115,5 +115,5 @@ test('it rejects with the answer when llama-swap refuses', () => {
     ),
   );
 
-  expect(ctx.measure()).rejects.toThrow('400 no');
+  await expect(ctx.measure()).rejects.toThrow('400 no');
 });

@@ -51,12 +51,12 @@ test('it reads the release of a tag, with no digest as null', async () => {
   });
 });
 
-test('it rejects a tag that GitHub does not find', () => {
+test('it rejects a tag that GitHub does not find', async () => {
   network.use(
     http.get('https://api.github.com/repos/owner/tool/releases/tags/v0', () =>
       HttpResponse.json({ message: 'Not Found' }, { status: 404 }),
     ),
   );
 
-  expect(readGitHubRelease('owner/tool', 'v0')).rejects.toThrow('GitHub answered 404');
+  await expect(readGitHubRelease('owner/tool', 'v0')).rejects.toThrow('GitHub answered 404');
 });

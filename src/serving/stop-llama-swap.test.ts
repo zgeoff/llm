@@ -41,10 +41,10 @@ test('it waits up to 15 seconds for the processes to exit', async () => {
   );
 });
 
-test('it rejects when PowerShell fails', () => {
+test('it rejects when PowerShell fails', async () => {
   const powerShell = buildFakePowerShell([
     { whenScriptIncludes: 'Stop-Process', result: { exitCode: 1, stderr: 'denied' } },
   ]);
 
-  expect(stopLlamaSwap(powerShell.run)).rejects.toThrow('cannot stop llama-swap: denied');
+  await expect(stopLlamaSwap(powerShell.run)).rejects.toThrow('cannot stop llama-swap: denied');
 });

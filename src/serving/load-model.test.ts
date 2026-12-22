@@ -28,7 +28,7 @@ test('it asks for one token from the named model', async () => {
   expect(ctx.bodies).toMatchObject([{ model: 'example-model', max_tokens: 1 }]);
 });
 
-test('it rejects with the answer when llama-swap refuses', () => {
+test('it rejects with the answer when llama-swap refuses', async () => {
   const ctx = setupTest();
 
   network.use(
@@ -38,7 +38,7 @@ test('it rejects with the answer when llama-swap refuses', () => {
     ),
   );
 
-  expect(loadModel(ctx.baseURL, 'example-model')).rejects.toThrow(
+  await expect(loadModel(ctx.baseURL, 'example-model')).rejects.toThrow(
     'llama-swap could not load example-model: 502 upstream failed',
   );
 });

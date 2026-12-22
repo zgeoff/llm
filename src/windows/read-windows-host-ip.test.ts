@@ -19,8 +19,8 @@ test('it reads the route again on every call', async () => {
   expect([first, second]).toStrictEqual(['172.28.80.1', '172.19.0.1']);
 });
 
-test('it rejects a route table with no default route', () => {
-  expect(readWindowsHostIP(() => Promise.resolve('10.0.0.0/24 dev eth0\n'))).rejects.toThrow(
+test('it rejects a route table with no default route', async () => {
+  await expect(readWindowsHostIP(() => Promise.resolve('10.0.0.0/24 dev eth0\n'))).rejects.toThrow(
     'cannot find the Windows host in the default route',
   );
 });
