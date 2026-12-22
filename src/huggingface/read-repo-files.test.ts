@@ -62,7 +62,7 @@ test('it lists the LFS files in subfolders by their path in the repo', async () 
   ]);
 });
 
-test('it rejects a repo that Hugging Face does not know', () => {
+test('it rejects a repo that Hugging Face does not know', async () => {
   network.use(
     http.get(
       'https://huggingface.co/api/models/example-org/missing/tree/main',
@@ -70,17 +70,17 @@ test('it rejects a repo that Hugging Face does not know', () => {
     ),
   );
 
-  expect(readRepoFiles('example-org/missing')).rejects.toThrow(
+  await expect(readRepoFiles('example-org/missing')).rejects.toThrow(
     'Hugging Face answered 404 for the file list of example-org/missing',
   );
 });
 
-test('it rejects a file list in a shape it cannot read', () => {
+test('it rejects a file list in a shape it cannot read', async () => {
   network.use(
     http.get('https://huggingface.co/api/models/example-org/odd/tree/main', () =>
       HttpResponse.json({ error: 'not a list' }),
     ),
   );
 
-  expect(readRepoFiles('example-org/odd')).rejects.toThrow('cannot read');
+  await expect(readRepoFiles('example-org/odd')).rejects.toThrow('cannot read');
 });

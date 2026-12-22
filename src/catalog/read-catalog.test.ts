@@ -31,7 +31,7 @@ test('it rejects a catalog file that does not exist', async () => {
 
   const path = join(ctx.root, 'missing.yaml');
 
-  expect(readCatalog(path)).rejects.toThrowWithMessage(
+  await expect(readCatalog(path)).rejects.toThrowWithMessage(
     CLIError,
     `cannot find the catalog at ${path}`,
   );
@@ -44,5 +44,5 @@ test('it rejects an invalid catalog with the issue and its path', async () => {
 
   await Bun.write(path, 'machine: {}\nmodels: {}\n');
 
-  expect(readCatalog(path)).rejects.toThrowWithMessage(CLIError, /machine\.modelsDir/u);
+  await expect(readCatalog(path)).rejects.toThrowWithMessage(CLIError, /machine\.modelsDir/u);
 });

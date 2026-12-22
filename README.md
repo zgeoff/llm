@@ -11,7 +11,7 @@ server and benchmarks a model. Windows does the work, so no model bytes cross th
 
 ## Quick start
 
-Install Bun 1.4.3, then link the command:
+Install Bun 1.5.0, then link the command:
 
 ```sh
 bun install && bun link

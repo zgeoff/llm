@@ -55,7 +55,7 @@ test('it rejects a file that ends inside the key-value section', async () => {
 
   await Bun.write(join(ctx.directory, 'model.gguf'), bytes.subarray(0, -5));
 
-  expect(readGGUFMetadata(join(ctx.directory, 'model.gguf'))).rejects.toThrow(
+  await expect(readGGUFMetadata(join(ctx.directory, 'model.gguf'))).rejects.toThrow(
     'the file ends inside the key-value section',
   );
 });
@@ -65,5 +65,7 @@ test('it rejects a file that is not GGUF', async () => {
 
   await Bun.write(join(ctx.directory, 'model.gguf'), 'this is plain text, not a model');
 
-  expect(readGGUFMetadata(join(ctx.directory, 'model.gguf'))).rejects.toThrow('not a GGUF file');
+  await expect(readGGUFMetadata(join(ctx.directory, 'model.gguf'))).rejects.toThrow(
+    'not a GGUF file',
+  );
 });

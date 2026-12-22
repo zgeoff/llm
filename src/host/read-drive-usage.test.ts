@@ -24,5 +24,5 @@ test('it reads the total, used and free bytes of the filesystem under a path', a
 test('it rejects a path that does not exist', async () => {
   const ctx = await setupTest();
 
-  expect(readDriveUsage(join(ctx.root, 'missing'))).rejects.toThrow();
+  await expect(readDriveUsage(join(ctx.root, 'missing'))).rejects.toThrow();
 });
