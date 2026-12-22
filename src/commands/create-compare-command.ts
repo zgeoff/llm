@@ -1,5 +1,6 @@
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { toSettledResult } from '@zgeoff/std';
 import { define } from 'gunshi';
 import type { CLIDependencies } from '../cli-dependencies.ts';
 import { buildCompareRows } from '../compare/build-compare-rows.ts';
@@ -20,8 +21,9 @@ export function createCompareCommand(dependencies: CLIDependencies) {
     run: async (ctx) => {
       const resultsDir = join(dependencies.repoRoot, 'results');
 
-      const names = await readdir(resultsDir).catch(() => []);
+      const listed = await toSettledResult(readdir(resultsDir));
 
+      const names = listed.status === 'fulfilled' ? listed.value : [];
       const files = names.filter((name) => name.endsWith('.jsonl')).toSorted();
 
       const texts = await Promise.all(files.map((name) => Bun.file(join(resultsDir, name)).text()));

@@ -1,3 +1,4 @@
+import { toSettledResult } from '@zgeoff/std';
 import { define } from 'gunshi';
 import { buildModelFolderPath } from '../catalog/build-model-folder-path.ts';
 import { readCatalog } from '../catalog/read-catalog.ts';
@@ -20,11 +21,13 @@ export function createDiskCommand(dependencies: CLIDependencies) {
       const drive = catalog.machine.modelsDir.slice(0, 2).toUpperCase();
       const driveMount = toWSLPath(drive, dependencies.mountRoot);
 
-      const usage = await readDriveUsage(driveMount).catch((error: unknown) => {
+      const usage = await toSettledResult(readDriveUsage(driveMount));
+
+      if (usage.status === 'rejected') {
         throw new CLIError(
-          `cannot read the space of drive ${drive} at ${driveMount}: ${String(error)}`,
+          `cannot read the space of drive ${drive} at ${driveMount}: ${String(usage.reason)}`,
         );
-      });
+      }
 
       // Models of one repo share its folder, so each folder is listed once.
       const folders = new Map<string, string>();
@@ -43,7 +46,7 @@ export function createDiskCommand(dependencies: CLIDependencies) {
 
       dependencies.print(
         [
-          `Drive ${drive} ${formatBytes(usage.usedBytes)} used, ${formatBytes(usage.freeBytes)} free of ${formatBytes(usage.totalBytes)}`,
+          `Drive ${drive} ${formatBytes(usage.value.usedBytes)} used, ${formatBytes(usage.value.freeBytes)} free of ${formatBytes(usage.value.totalBytes)}`,
           '',
           formatTable(['FOLDER', 'SIZE'], rows),
         ].join('\n'),
