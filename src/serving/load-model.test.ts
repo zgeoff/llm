@@ -5,10 +5,16 @@ import { loadModel } from './load-model.ts';
 
 function setupTest() {
   const baseURL = 'http://172.28.80.1:8181';
+
+  return { baseURL };
+}
+
+test('it asks for one token from the named model', async () => {
+  const ctx = setupTest();
   const bodies: unknown[] = [];
 
   network.use(
-    http.post(`${baseURL}/v1/chat/completions`, async (info) => {
+    http.post(`${ctx.baseURL}/v1/chat/completions`, async (info) => {
       const body: unknown = await info.request.json();
 
       bodies.push(body);
@@ -17,15 +23,9 @@ function setupTest() {
     }),
   );
 
-  return { baseURL, bodies };
-}
-
-test('it asks for one token from the named model', async () => {
-  const ctx = setupTest();
-
   await loadModel(ctx.baseURL, 'example-model');
 
-  expect(ctx.bodies).toMatchObject([{ model: 'example-model', max_tokens: 1 }]);
+  expect(bodies).toMatchObject([{ model: 'example-model', max_tokens: 1 }]);
 });
 
 test('it rejects with the answer when llama-swap refuses', async () => {
