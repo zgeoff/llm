@@ -43,7 +43,7 @@
     "@zgeoff/format-codemod": "0.4.2",
     "@zgeoff/oxlint-config": "0.16.19",
     "@zgeoff/rig": "0.3.21",
-    "@zgeoff/testing": "0.5.9",
+    "@zgeoff/testing": "0.5.13",
     "@zgeoff/tsconfig": "4.0.0",
     "knip": "6.41.0",
     "lefthook": "2.2.1",
